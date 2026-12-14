@@ -1,0 +1,10 @@
+services:
+  core-java:
+    image: upself/core-java:1.0.0
+    build: ./core-java
+  gateway-go:
+    image: upself/gateway-go:1.0.0
+    build: ./gateway-go
+  web-nginx:
+    image: upself/web-nginx:1.0.0
+    build: ./web-frontend

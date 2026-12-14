@@ -1,0 +1,892 @@
+{
+  "creators": [
+    {
+      "id": "c1",
+      "name": "CleanFit极简穿搭研究所",
+      "platform": "B站",
+      "platCode": "bilibili",
+      "domain": "穿搭",
+      "avatar": "简",
+      "trusted": true,
+      "desc": "专注亚洲身形优衣库/COS基础款与混纺面料比例修饰（男女通识）"
+    },
+    {
+      "id": "c2",
+      "name": "OldMoney质感衣橱笔记",
+      "platform": "小红书",
+      "platCode": "xhs",
+      "domain": "穿搭",
+      "avatar": "质",
+      "trusted": true,
+      "desc": "老钱风低饱和色彩美学与羊毛/灯芯绒/风衣叠穿公式"
+    },
+    {
+      "id": "c3",
+      "name": "配方师聊成分护肤",
+      "platform": "抖音",
+      "platCode": "douyin",
+      "domain": "护肤",
+      "avatar": "配",
+      "trusted": true,
+      "desc": "成分党硬核早C晚A、屏障修护与精简早晚分时护肤"
+    },
+    {
+      "id": "c4",
+      "name": "科学塑形与体态实验室",
+      "platform": "B站",
+      "platCode": "bilibili",
+      "domain": "健身",
+      "avatar": "塑",
+      "trusted": true,
+      "desc": "自然力量塑形、肩背核心体态矫正与关节无痛热身"
+    },
+    {
+      "id": "c5",
+      "name": "极简备餐小凯",
+      "platform": "小红书",
+      "platCode": "xhs",
+      "domain": "饮食",
+      "avatar": "凯",
+      "trusted": true,
+      "desc": "上班族15分钟高蛋白训食联动备餐与便利店轻食平替"
+    },
+    {
+      "id": "c6",
+      "name": "Coach地道口语听力营",
+      "platform": "B站",
+      "platCode": "bilibili",
+      "domain": "学外语",
+      "avatar": "语",
+      "trusted": true,
+      "desc": "连读弱读听力重塑与每日职场/生活口语影子跟读"
+    },
+    {
+      "id": "c7",
+      "name": "硅谷认知思维模型",
+      "platform": "抖音",
+      "platCode": "douyin",
+      "domain": "提高认知",
+      "avatar": "思",
+      "trusted": true,
+      "desc": "多元思维模型、个人杠杆构建与反直觉商业底层逻辑"
+    },
+    {
+      "id": "c8",
+      "name": "独立变现与一人公司周刊",
+      "platform": "小红书",
+      "platCode": "xhs",
+      "domain": "副业",
+      "avatar": "副",
+      "trusted": true,
+      "desc": "下班后从0到1跑通AI工具、数字产品与自媒体变现SOP"
+    },
+    {
+      "id": "c9",
+      "name": "全栈架构与职场进阶指南",
+      "platform": "B站",
+      "platCode": "bilibili",
+      "domain": "工作技能",
+      "avatar": "技",
+      "trusted": true,
+      "desc": "高并发系统设计实战、AI提效工作流与结构化汇报表达"
+    },
+    {
+      "id": "c10",
+      "name": "光影摄影与生活美学志",
+      "platform": "小红书",
+      "platCode": "xhs",
+      "domain": "兴趣",
+      "avatar": "影",
+      "trusted": true,
+      "desc": "周末街头光影摄影构图、调色参数与手冲咖啡审美"
+    },
+    {
+      "id": "c11",
+      "name": "高情商沟通与关系心理学",
+      "platform": "抖音",
+      "platCode": "douyin",
+      "domain": "情感学习",
+      "avatar": "心",
+      "trusted": true,
+      "desc": "职场人情世故分寸、亲密关系健康吸引、挚友维护与原生家庭边界"
+    }
+  ],
+  "videos": [
+    {
+      "vid": "v_c1_1",
+      "title": "优衣库秋冬混纺大衣红黑榜：这3件百元单品穿出千元Clean Fit质感",
+      "ago": "35分钟前",
+      "sortMin": 35,
+      "duration": "08:24",
+      "views": "12.4万",
+      "targetChannel": "outfit",
+      "highlights": [
+        "00:45 混纺克重怎么看才不显廉价",
+        "03:18 H型与梨形身材大衣衣长公式",
+        "06:10 一衣三穿内搭色彩呼应"
+      ],
+      "creatorId": "c1"
+    },
+    {
+      "vid": "v_c1_2",
+      "title": "告别臃肿！6°C 降温三层叠穿保暖又显瘦的黄金法则",
+      "ago": "昨天 20:15",
+      "sortMin": 1200,
+      "duration": "06:50",
+      "views": "9.8万",
+      "targetChannel": "outfit",
+      "highlights": [
+        "01:05 领口露白2cm层次技巧",
+        "04:12 高腰垂感涤纶西裤遮腿型实测"
+      ],
+      "creatorId": "c1"
+    },
+    {
+      "vid": "v_c1_3",
+      "title": "COS 与 MUJI 基础款打底衫横评：水洗 10 次后谁领口不变形？",
+      "ago": "3天前",
+      "sortMin": 4320,
+      "duration": "10:12",
+      "views": "18.2万",
+      "targetChannel": "outfit",
+      "highlights": [
+        "02:10 240g重磅纯棉vs混纺透气度",
+        "07:40 胶囊衣橱最值得留的4件打底"
+      ],
+      "creatorId": "c1"
+    },
+    {
+      "vid": "v_c1_4",
+      "title": "通勤胶囊衣橱极简改造：只用 8 件基础单品搭出两周不重样 OOTD",
+      "ago": "5天前",
+      "sortMin": 7200,
+      "duration": "11:05",
+      "views": "22.1万",
+      "targetChannel": "wardrobe",
+      "highlights": [
+        "01:30 四季底色盘建立",
+        "08:15 缺失单品低成本补齐思路"
+      ],
+      "creatorId": "c1"
+    },
+    {
+      "vid": "v_c1_5",
+      "title": "涤纶防风硬壳怎么选不踩雷？城市机能 Gorpcore 入门避坑指南",
+      "ago": "1周前",
+      "sortMin": 10080,
+      "duration": "07:38",
+      "views": "8.5万",
+      "targetChannel": "outfit",
+      "highlights": [
+        "01:50 防泼水指数与透气拉链细节",
+        "05:20 短宽夹克拉长腿部比例实拍"
+      ],
+      "creatorId": "c1"
+    },
+    {
+      "vid": "v_c2_1",
+      "title": "老钱风 Old Money 核心不是贵，而是「低饱和大地色 + 美利奴羊毛肌理」",
+      "ago": "1小时前",
+      "sortMin": 60,
+      "duration": "07:45",
+      "views": "15.6万",
+      "targetChannel": "outfit",
+      "highlights": [
+        "00:55 燕麦驼+深藏青高级配色公式",
+        "04:20 半拉链针织衫松弛感穿法"
+      ],
+      "creatorId": "c2"
+    },
+    {
+      "vid": "v_c2_2",
+      "title": "秋冬灯芯绒与法兰绒面料全解析：如何穿出复古知识分子松弛感",
+      "ago": "2天前",
+      "sortMin": 2880,
+      "duration": "09:10",
+      "views": "11.3万",
+      "targetChannel": "outfit",
+      "highlights": [
+        "02:00 坑条粗细对视觉显瘦的影响",
+        "06:30 通勤与约会鞋履搭配细节"
+      ],
+      "creatorId": "c2"
+    },
+    {
+      "vid": "v_c2_3",
+      "title": "风衣与廓形大衣肩线挑选指南：溜肩/窄肩也能撑起利落气场",
+      "ago": "4天前",
+      "sortMin": 5760,
+      "duration": "08:02",
+      "views": "14.0万",
+      "targetChannel": "outfit",
+      "highlights": [
+        "01:40 插肩袖vs正肩袖实测对比",
+        "05:50 腰带系法抬高腰线技巧"
+      ],
+      "creatorId": "c2"
+    },
+    {
+      "vid": "v_c2_4",
+      "title": "不露Logo的高级感：5个千元内质感小众配饰与皮带点睛法则",
+      "ago": "6天前",
+      "sortMin": 8640,
+      "duration": "06:18",
+      "views": "7.9万",
+      "targetChannel": "outfit",
+      "highlights": [
+        "01:20 哑光五金与皮质挑选",
+        "04:10 全身色彩不超过三种原则"
+      ],
+      "creatorId": "c2"
+    },
+    {
+      "vid": "v_c2_5",
+      "title": "换季衣橱断舍离：果断扔掉这 4 类廉价感单品，衣品立升一个台阶",
+      "ago": "9天前",
+      "sortMin": 12960,
+      "duration": "08:55",
+      "views": "26.4万",
+      "targetChannel": "wardrobe",
+      "highlights": [
+        "02:15 易起球化纤混纺识别法",
+        "06:45 长期主义经典款投资建议"
+      ],
+      "creatorId": "c2"
+    },
+    {
+      "vid": "v_c3_1",
+      "title": "早C晚A翻车烂脸？配方师手把手教你「早防护·晚修护」零刺激分时公式",
+      "ago": "48分钟前",
+      "sortMin": 48,
+      "duration": "09:30",
+      "views": "19.5万",
+      "targetChannel": "skincare",
+      "highlights": [
+        "01:10 原型维C与衍生物按肤质选法",
+        "04:45 A醇新手隔天建立耐受时间表",
+        "07:20 绝对不能同晚叠涂的猛药清单"
+      ],
+      "creatorId": "c3"
+    },
+    {
+      "vid": "v_c3_2",
+      "title": "冬季空调房外油内干急救：百元级神经酰胺 B5 面霜真实成分横评",
+      "ago": "昨天 19:00",
+      "sortMin": 1320,
+      "duration": "08:15",
+      "views": "13.2万",
+      "targetChannel": "skincare",
+      "highlights": [
+        "02:05 封闭剂与仿生脂质配比拆解",
+        "05:50 薄涂vs厚敷掌心乳化手法"
+      ],
+      "creatorId": "c3"
+    },
+    {
+      "vid": "v_c3_3",
+      "title": "通勤防晒到底要不要卸妆？实测 6 款热门清爽防晒洗面奶清洁力",
+      "ago": "3天前",
+      "sortMin": 4400,
+      "duration": "07:22",
+      "views": "16.8万",
+      "targetChannel": "skincare",
+      "highlights": [
+        "01:35 物化结合防晒成膜原理",
+        "05:10 氨基酸洁面一次洗净判断标准"
+      ],
+      "creatorId": "c3"
+    },
+    {
+      "vid": "v_c3_4",
+      "title": "黑头闭口反复长？2%水杨酸与壬二酸局部点涂的正确打开方式",
+      "ago": "6天前",
+      "sortMin": 8700,
+      "duration": "06:45",
+      "views": "21.0万",
+      "targetChannel": "skincare",
+      "highlights": [
+        "01:15 严禁全脸高频猛刷误区",
+        "04:30 刷酸后无油积雪草退红搭配"
+      ],
+      "creatorId": "c3"
+    },
+    {
+      "vid": "v_c3_5",
+      "title": "200元搞定全套早晚精简护肤：学生党与极简派闭眼入高性价比清单",
+      "ago": "8天前",
+      "sortMin": 11520,
+      "duration": "10:04",
+      "views": "31.2万",
+      "targetChannel": "skincare",
+      "highlights": [
+        "02:30 洁面+控油抗氧+防晒三步封神",
+        "07:50 省下智商税爽肤水预算"
+      ],
+      "creatorId": "c3"
+    },
+    {
+      "vid": "v_c4_1",
+      "title": "穿衣挺拔第一课：4个动作雕刻直角肩与紧致背部，彻底告别圆肩驼背",
+      "ago": "1.5小时前",
+      "sortMin": 90,
+      "duration": "11:20",
+      "views": "24.6万",
+      "targetChannel": "fitness",
+      "highlights": [
+        "01:00 冬季肩袖关节无痛热身必做",
+        "04:15 哑铃侧平举不耸肩发力细节",
+        "08:30 绳索面拉强化肩后束实操"
+      ],
+      "creatorId": "c4"
+    },
+    {
+      "vid": "v_c4_2",
+      "title": "为什么狂跑步却瘦不下来？「全身复合抗阻+坡度快走」保肌刷脂全解",
+      "ago": "2天前",
+      "sortMin": 2950,
+      "duration": "09:48",
+      "views": "17.3万",
+      "targetChannel": "fitness",
+      "highlights": [
+        "02:10 力量训练拉高全天静息代谢",
+        "06:40 跑步机坡度12速度4.5黄金心率"
+      ],
+      "creatorId": "c4"
+    },
+    {
+      "vid": "v_c4_3",
+      "title": "每天久坐10小时体态自救：15分钟无器械改善手机探颈与骨盆前倾",
+      "ago": "4天前",
+      "sortMin": 5800,
+      "duration": "15:10",
+      "views": "38.9万",
+      "targetChannel": "fitness",
+      "highlights": [
+        "01:45 靠墙天使胸椎灵活性打开",
+        "09:20 臀桥与死虫式唤醒深层核心"
+      ],
+      "creatorId": "c4"
+    },
+    {
+      "vid": "v_c4_4",
+      "title": "深蹲与罗马尼亚硬拉下背酸痛？一招找到髋铰链（Hip Hinge）臀腿发力感",
+      "ago": "6天前",
+      "sortMin": 8800,
+      "duration": "08:36",
+      "views": "14.2万",
+      "targetChannel": "fitness",
+      "highlights": [
+        "01:55 核心腹内压呼吸锁紧技巧",
+        "05:30 提臀显腿长的后侧链动作轨迹"
+      ],
+      "creatorId": "c4"
+    },
+    {
+      "vid": "v_c4_5",
+      "title": "自然塑形组间休息多久最科学？75秒 vs 45秒容量与泵感实测",
+      "ago": "10天前",
+      "sortMin": 14400,
+      "duration": "07:15",
+      "views": "9.4万",
+      "targetChannel": "fitness",
+      "highlights": [
+        "02:00 复合动作与孤立动作间歇差异",
+        "05:10 训练容量渐进超负荷记录法"
+      ],
+      "creatorId": "c4"
+    },
+    {
+      "vid": "v_c5_1",
+      "title": "拒绝冷冰冰水煮菜！冬季温热高蛋白番茄炖牛腩，15分钟搞定3天备餐",
+      "ago": "2小时前",
+      "sortMin": 120,
+      "duration": "06:55",
+      "views": "16.1万",
+      "targetChannel": "diet",
+      "highlights": [
+        "00:50 按TDEE动态换算碳蛋脂克数",
+        "03:30 高压锅零失败软烂牛腩配方"
+      ],
+      "creatorId": "c5"
+    },
+    {
+      "vid": "v_c5_2",
+      "title": "外食族与便利店减脂封神榜：罗森/711/赛百味怎么搭够35g蛋白质？",
+      "ago": "昨天 12:30",
+      "sortMin": 1600,
+      "duration": "08:12",
+      "views": "29.7万",
+      "targetChannel": "diet",
+      "highlights": [
+        "01:25 避开沙拉酱隐形油脂刺客",
+        "05:40 20元以内高饱腹便利店三餐公式"
+      ],
+      "creatorId": "c5"
+    },
+    {
+      "vid": "v_c5_3",
+      "title": "训练日高碳水 vs 休息日控糖：碳水循环法让你掉秤不掉精力",
+      "ago": "3天前",
+      "sortMin": 4500,
+      "duration": "09:05",
+      "views": "12.8万",
+      "targetChannel": "diet",
+      "highlights": [
+        "02:10 训前快碳香蕉与训后修复窗口",
+        "06:20 低GI杂粮饭防午后犯困实测"
+      ],
+      "creatorId": "c5"
+    },
+    {
+      "vid": "v_c5_4",
+      "title": "5款早八人3分钟快手高蛋白早餐：稳住全天血糖不暴食",
+      "ago": "5天前",
+      "sortMin": 7400,
+      "duration": "05:48",
+      "views": "18.5万",
+      "targetChannel": "diet",
+      "highlights": [
+        "01:10 隔夜燕麦杯vs全麦欧包滑蛋",
+        "04:05 抗炎莓果与优质脂肪搭配"
+      ],
+      "creatorId": "c5"
+    },
+    {
+      "vid": "v_c5_5",
+      "title": "聚餐火锅烧烤防胖指南：掌握进食顺序与隔日轻断食补救法",
+      "ago": "8天前",
+      "sortMin": 11600,
+      "duration": "07:30",
+      "views": "22.3万",
+      "targetChannel": "diet",
+      "highlights": [
+        "01:50 清汤锅底+海鲜瘦牛肉优先法则",
+        "05:15 次日高钾排钠消水肿食谱"
+      ],
+      "creatorId": "c5"
+    },
+    {
+      "vid": "v_c6_1",
+      "title": "为什么单词都认识连起来却听不懂？15分钟攻克美语核心弱读与吞音",
+      "ago": "3小时前",
+      "sortMin": 180,
+      "duration": "14:20",
+      "views": "11.9万",
+      "targetChannel": "lang",
+      "highlights": [
+        "01:30 功能词 to / for / of 真实弱读音变",
+        "08:45 影子跟读 Shadowing 三遍盲听法"
+      ],
+      "creatorId": "c6"
+    },
+    {
+      "vid": "v_c6_2",
+      "title": "别再满嘴 Actually 和 I think！跨国职场高情商补充观点地道句块",
+      "ago": "2天前",
+      "sortMin": 3000,
+      "duration": "10:15",
+      "views": "15.4万",
+      "targetChannel": "lang",
+      "highlights": [
+        "02:05 Building on what you said 用法",
+        "06:30 温和反对且显得专业的表达"
+      ],
+      "creatorId": "c6"
+    },
+    {
+      "vid": "v_c6_3",
+      "title": "每天通勤15分钟无痛练成母语语感：播客精听与3分钟脱稿复述SOP",
+      "ago": "4天前",
+      "sortMin": 5900,
+      "duration": "09:40",
+      "views": "9.6万",
+      "targetChannel": "lang",
+      "highlights": [
+        "01:50 按意群断句而非逐词脑内翻译",
+        "07:10 手机录音自检语调升降"
+      ],
+      "creatorId": "c6"
+    },
+    {
+      "vid": "v_c6_4",
+      "title": "咖啡馆闲聊与海外自由行破冰Small Talk：自然开启话题的12个万能句",
+      "ago": "7天前",
+      "sortMin": 10100,
+      "duration": "11:50",
+      "views": "13.1万",
+      "targetChannel": "lang",
+      "highlights": [
+        "02:20 告别教科书式 Fine thank you",
+        "08:00 用开放式细节提问延续对话"
+      ],
+      "creatorId": "c6"
+    },
+    {
+      "vid": "v_c6_5",
+      "title": "技术文档与英文一手原著极速阅读法：如何戒掉回读习惯提升2倍阅读速度",
+      "ago": "11天前",
+      "sortMin": 15800,
+      "duration": "08:55",
+      "views": "8.2万",
+      "targetChannel": "lang",
+      "highlights": [
+        "01:40 抓主谓宾骨架忽略修饰从句",
+        "06:00 建立个人高频动词搭配库"
+      ],
+      "creatorId": "c6"
+    },
+    {
+      "vid": "v_c7_1",
+      "title": "深度拆解《纳瓦尔宝典》：普通人如何利用代码与自媒体构建无需许可的杠杆",
+      "ago": "25分钟前",
+      "sortMin": 25,
+      "duration": "16:40",
+      "views": "32.5万",
+      "targetChannel": "cognition",
+      "highlights": [
+        "01:20 为什么纯出卖时间无法积累财富复利",
+        "07:35 专长知识+公开写作=超级个人品牌",
+        "13:10 每月一篇深度总结的费曼倒逼效应"
+      ],
+      "creatorId": "c7"
+    },
+    {
+      "vid": "v_c7_2",
+      "title": "查理·芒格逆向思维模型：想知道如何过好这一年，先列出什么会毁掉这一年",
+      "ago": "昨天 21:40",
+      "sortMin": 1100,
+      "duration": "12:18",
+      "views": "21.8万",
+      "targetChannel": "cognition",
+      "highlights": [
+        "02:15 砍掉碎片化多巴胺成瘾源",
+        "08:20 建立每日高能量微习惯系统"
+      ],
+      "creatorId": "c7"
+    },
+    {
+      "vid": "v_c7_3",
+      "title": "破除「收藏即学会」心理陷阱：用费曼输出法重构你的知识消化闭环",
+      "ago": "3天前",
+      "sortMin": 4600,
+      "duration": "10:50",
+      "views": "27.4万",
+      "targetChannel": "cognition",
+      "highlights": [
+        "01:50 输入与输出的1:1黄金投入比",
+        "06:45 如何把30天随手笔记变成爆款长文"
+      ],
+      "creatorId": "c7"
+    },
+    {
+      "vid": "v_c7_4",
+      "title": "第一性原理与沉没成本切割：高认知者在关键决策时的3个反直觉习惯",
+      "ago": "6天前",
+      "sortMin": 8900,
+      "duration": "13:05",
+      "views": "14.9万",
+      "targetChannel": "cognition",
+      "highlights": [
+        "02:40 假设今天重新开始我还会选它吗",
+        "09:15 二阶思维看3年后的复利收益"
+      ],
+      "creatorId": "c7"
+    },
+    {
+      "vid": "v_c7_5",
+      "title": "精力管理大于时间管理：如何设计每天下班后2小时的心流专注暗室",
+      "ago": "9天前",
+      "sortMin": 13100,
+      "duration": "11:12",
+      "views": "19.3万",
+      "targetChannel": "cognition",
+      "highlights": [
+        "01:30 物理隔离手机通知干扰",
+        "07:20 用15分钟微启动击碎拖延症"
+      ],
+      "creatorId": "c7"
+    },
+    {
+      "vid": "v_c8_1",
+      "title": "一人公司副业冷启动SOP：如何从评论区挖出月入过万的细分微痛点？",
+      "ago": "55分钟前",
+      "sortMin": 55,
+      "duration": "13:25",
+      "views": "25.1万",
+      "targetChannel": "sidehustle",
+      "highlights": [
+        "01:15 搜索关键词「求推荐/有没有工具」实操",
+        "06:10 48小时上线最小验证页测转化率",
+        "10:40 首批100个精准种子用户引流路径"
+      ],
+      "creatorId": "c8"
+    },
+    {
+      "vid": "v_c8_2",
+      "title": "无需支付牌照也能跑通订阅变现！详解「私域收款+管理员令牌核销」轻量模式",
+      "ago": "2天前",
+      "sortMin": 2700,
+      "duration": "09:50",
+      "views": "18.7万",
+      "targetChannel": "sidehustle",
+      "highlights": [
+        "01:40 临时体验令牌与长期PRO令牌定价锚点",
+        "06:25 零手续费高信任私域交付闭环"
+      ],
+      "creatorId": "c8"
+    },
+    {
+      "vid": "v_c8_3",
+      "title": "Build in Public 公开构建实战：为什么每月发一篇副业复盘贴是最好的免费获客？",
+      "ago": "4天前",
+      "sortMin": 5600,
+      "duration": "11:08",
+      "views": "14.3万",
+      "targetChannel": "sidehustle",
+      "highlights": [
+        "02:00 真实踩坑数据比吹嘘更有转化力",
+        "07:50 一稿三发（小红书/抖音/公众号）模板"
+      ],
+      "creatorId": "c8"
+    },
+    {
+      "vid": "v_c8_4",
+      "title": "独立开发者防坑铁律：没找到10个真实付费意愿用户前，绝不写废代码",
+      "ago": "7天前",
+      "sortMin": 10200,
+      "duration": "10:30",
+      "views": "20.6万",
+      "targetChannel": "sidehustle",
+      "highlights": [
+        "01:55 用可点击RP原型做假门需求测试",
+        "07:15 砍掉80%自嗨伪需求功能"
+      ],
+      "creatorId": "c8"
+    },
+    {
+      "vid": "v_c8_5",
+      "title": "AI工作流加持下的数字产品变现：把你的专业经验封装成高复购模板与微课",
+      "ago": "10天前",
+      "sortMin": 14500,
+      "duration": "12:42",
+      "views": "16.9万",
+      "targetChannel": "sidehustle",
+      "highlights": [
+        "02:30 从解决自己痛点出发打磨产品",
+        "09:00 阶梯式会员权益设计法则"
+      ],
+      "creatorId": "c8"
+    },
+    {
+      "vid": "v_c9_1",
+      "title": "大厂混合架构实战：为什么用 Go 扛高并发网关与Feed流，用 Java 守核心业务？",
+      "ago": "4小时前",
+      "sortMin": 240,
+      "duration": "18:15",
+      "views": "17.8万",
+      "targetChannel": "workskill",
+      "highlights": [
+        "01:50 Go协程池并发抓取与Redis毫秒级鉴权",
+        "08:30 Spring Boot 3 + AI 复杂领域编排优势",
+        "14:20 跨语言网关路由与无感容灾方案"
+      ],
+      "creatorId": "c9"
+    },
+    {
+      "vid": "v_c9_2",
+      "title": "Redis BitMap 与 Sorted Set 实战：极低内存实现千万级打卡热力图与最新5条动态流",
+      "ago": "2天前",
+      "sortMin": 3100,
+      "duration": "14:05",
+      "views": "13.6万",
+      "targetChannel": "workskill",
+      "highlights": [
+        "02:15 ZREVRANGE 毫秒级读取订阅博主Top5视频",
+        "09:40 BitMap 统计连续打卡连胜天数算法"
+      ],
+      "creatorId": "c9"
+    },
+    {
+      "vid": "v_c9_3",
+      "title": "AI 10倍提效工程流：如何用架构师思维编写工程级 PRD 与 Gherkin 验收标准",
+      "ago": "5天前",
+      "sortMin": 7100,
+      "duration": "12:30",
+      "views": "19.2万",
+      "targetChannel": "workskill",
+      "highlights": [
+        "01:45 用用户结果切片代替拍脑袋排期",
+        "08:10 Given-When-Then消除前后端联调扯皮"
+      ],
+      "creatorId": "c9"
+    },
+    {
+      "vid": "v_c9_4",
+      "title": "晋升述职与向上汇报必杀技：金字塔结论先行 + 业务量化指标呈现法",
+      "ago": "7天前",
+      "sortMin": 10300,
+      "duration": "10:48",
+      "views": "23.4万",
+      "targetChannel": "workskill",
+      "highlights": [
+        "01:30 30秒电梯演讲讲清项目业务价值",
+        "06:55 技术重构如何换算成业务收益语言"
+      ],
+      "creatorId": "c9"
+    },
+    {
+      "vid": "v_c9_5",
+      "title": "线上高并发慢查询雪崩复盘：超时熔断、读写分离与异步批量刷盘最佳实践",
+      "ago": "12天前",
+      "sortMin": 17200,
+      "duration": "15:50",
+      "views": "11.5万",
+      "targetChannel": "workskill",
+      "highlights": [
+        "03:10 下游爬虫超时隔离防止拖垮主线程池",
+        "11:00 高频点赞计数内存聚合落库"
+      ],
+      "creatorId": "c9"
+    },
+    {
+      "vid": "v_c10_1",
+      "title": "手机也能拍出电影故事感！掌握「克制留白 + 压低曝光 -0.7EV」街头光影秘诀",
+      "ago": "2.5小时前",
+      "sortMin": 150,
+      "duration": "08:40",
+      "views": "21.3万",
+      "targetChannel": "hobby",
+      "highlights": [
+        "01:05 寻找晨昏黄金一小时明暗交界线",
+        "04:50 锁焦下拉小太阳拍出干净夜景高级感"
+      ],
+      "creatorId": "c10"
+    },
+    {
+      "vid": "v_c10_2",
+      "title": "周末治愈仪式感：零基础手冲咖啡 1:15 黄金粉水比与三段式注水全演示",
+      "ago": "3天前",
+      "sortMin": 4200,
+      "duration": "09:15",
+      "views": "12.7万",
+      "targetChannel": "hobby",
+      "highlights": [
+        "01:40 浅烘花果香豆水温91°C控制",
+        "06:00 30秒闷蒸释放二氧化碳细节"
+      ],
+      "creatorId": "c10"
+    },
+    {
+      "vid": "v_c10_3",
+      "title": "告别僵硬游客照：利用橱窗前景、建筑几何引导线拍出松弛自然人像",
+      "ago": "5天前",
+      "sortMin": 7300,
+      "duration": "07:50",
+      "views": "18.9万",
+      "targetChannel": "hobby",
+      "highlights": [
+        "01:25 不看镜头抓拍行走动态瞬间",
+        "05:10 三分法构图与人物视线留白"
+      ],
+      "creatorId": "c10"
+    },
+    {
+      "vid": "v_c10_4",
+      "title": "Lightroom / 手机自带调色通用公式：5步调出冷暖对比胶片青橙色调",
+      "ago": "8天前",
+      "sortMin": 11400,
+      "duration": "10:22",
+      "views": "25.0万",
+      "targetChannel": "hobby",
+      "highlights": [
+        "02:10 S型曲线提拉暗部胶片灰质感",
+        "07:05 阴影加青色、高光加暖黄参数拆解"
+      ],
+      "creatorId": "c10"
+    },
+    {
+      "vid": "v_c10_5",
+      "title": "如何整理输出你的第一份月度摄影作品集？九宫格叙事排版心法",
+      "ago": "11天前",
+      "sortMin": 15900,
+      "duration": "06:58",
+      "views": "9.8万",
+      "targetChannel": "mediahub",
+      "highlights": [
+        "01:15 远景-中景-特写节奏穿插排版",
+        "04:40 统一色调色温打造个人审美标签"
+      ],
+      "creatorId": "c10"
+    },
+    {
+      "vid": "v_c11_1",
+      "title": "高级的人情世故不是讨好，而是「事前给选择题、事中同步、事后有回响」",
+      "ago": "1小时前",
+      "sortMin": 65,
+      "duration": "10:35",
+      "views": "36.8万",
+      "targetChannel": "emotion",
+      "highlights": [
+        "01:10 请前辈帮忙如何开口让人零压力答应",
+        "05:40 事成之后建立长期贵人信任的闭环细节"
+      ],
+      "creatorId": "c11"
+    },
+    {
+      "vid": "v_c11_2",
+      "title": "亲密关系吸引力法则：戒掉患得患失的查户口追问，用“分享生命力”开启双向奔赴",
+      "ago": "昨天 22:10",
+      "sortMin": 1050,
+      "duration": "12:05",
+      "views": "28.4万",
+      "targetChannel": "emotion",
+      "highlights": [
+        "02:00 为什么过度讨好反而丧失吸引力",
+        "07:30 高质量约会动线设计与松弛感倾听"
+      ],
+      "creatorId": "c11"
+    },
+    {
+      "vid": "v_c11_3",
+      "title": "成年人的友情减法：远离消耗型社交，用“微小而具体的惦记”经营3-5位挚友",
+      "ago": "4天前",
+      "sortMin": 5500,
+      "duration": "08:50",
+      "views": "15.2万",
+      "targetChannel": "emotion",
+      "highlights": [
+        "01:45 识别单向索取情绪黑洞关系",
+        "05:55 无功利日常问候与价值互惠"
+      ],
+      "creatorId": "c11"
+    },
+    {
+      "vid": "v_c11_4",
+      "title": "与父母长辈温和“课题分离”：接住牵挂情绪、守住人生边界的沟通三步法",
+      "ago": "6天前",
+      "sortMin": 8500,
+      "duration": "11:30",
+      "views": "22.9万",
+      "targetChannel": "emotion",
+      "highlights": [
+        "02:20 先共情父母焦虑而非讲道理争输赢",
+        "08:00 主动报喜给予确定性安心感"
+      ],
+      "creatorId": "c11"
+    },
+    {
+      "vid": "v_c11_5",
+      "title": "职场体面拒绝艺术：既不当老好人背锅，又不伤和气的高情商话术模板",
+      "ago": "9天前",
+      "sortMin": 13000,
+      "duration": "09:18",
+      "views": "19.7万",
+      "targetChannel": "emotion",
+      "highlights": [
+        "01:35 先亮明手头优先级排期再给替代建议",
+        "06:10 守住边界反而赢得专业尊重"
+      ],
+      "creatorId": "c11"
+    }
+  ]
+}

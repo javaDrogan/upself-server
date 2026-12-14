@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UPSELF · 独自成长 — 全维度数字化自我提升平台 (抖音风可交互原型 RP V2)</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- 会员自定义全局背景图层 -->
+  <div id="customWallpaperLayer" class="custom-wallpaper-layer"></div>
+
+  <div class="app-shell">
+    <!-- 1. 左侧抖音式固定导航树（支持 PRO 用户在三大分组下动态添加自定义菜单） -->
+    <aside class="sidebar">
+      <div class="brand-box">
+        <div class="brand-logo">UP</div>
+        <div>
+          <div class="brand-title">UPSELF · 独自成长</div>
+          <div class="brand-sub">个人数字化自我提升工作台</div>
+        </div>
+      </div>
+
+      <button class="profile-quick-btn" onclick="UPSELF.openModal('bodyModal')">
+        <span>👤 身体三维档案 & 博主源</span>
+        <span style="color:var(--dy-cyan-text);">配置 ›</span>
+      </button>
+
+      <!-- 由 app.js 动态渲染三大菜单分组与 + PRO 自定义入口 -->
+      <div id="sidebarNavScroll" class="nav-scroll"></div>
+
+      <!-- 底部管理员后台独立入口 -->
+      <div class="sidebar-footer">
+        <div id="adminNavBtn" class="admin-entry-btn" onclick="UPSELF.switchChannel('admin')">
+          <span>🛡️ 管理员后台 (令牌订阅)</span>
+          <span class="nav-badge" style="background:rgba(139,92,246,0.2);color:#a78bfa;">Admin</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 2. 右侧主容器 -->
+    <div class="main-area">
+      <!-- 顶部吸顶时空天气、换肤、背景图与会员令牌胶囊栏 -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="capsule" title="切换城市区域体验季节与实时天气自动重算全局推荐">
+            <span>📍 气象:</span>
+            <select class="weather-select" onchange="UPSELF.changeWeather(this.value)">
+              <option value="shanghai_winter">上海 · 冬季 6°C</option>
+              <option value="beijing_autumn">北京 · 秋季 15°C</option>
+              <option value="shenzhen_summer">深圳 · 夏季 30°C</option>
+              <option value="chengdu_spring">成都 · 春季 19°C</option>
+            </select>
+          </div>
+
+          <div class="search-box">
+            <span style="font-size:13px;color:var(--text-secondary);">🔍</span>
+            <input id="globalSearchInput" type="text" placeholder="搜 优衣库 / 老钱风 / 早C晚A / 副业..." oninput="UPSELF.onSearch(this.value)" />
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <!-- 深黑 / 白天一键换肤 -->
+          <div id="themeToggleBtn" class="capsule" onclick="UPSELF.toggleTheme()" title="切换深黑 / 白天双主题皮肤">
+            ☀️ 白天模式
+          </div>
+
+          <!-- 会员专属自定义背景图入口 -->
+          <div class="capsule" onclick="UPSELF.openWallpaperEntry()" title="会员专属：自定义上传或更换全局背景图">
+            🖼️ 背景图 <span class="nav-badge hot">VIP</span>
+          </div>
+
+          <!-- 订阅令牌激活入口 -->
+          <div id="memberTierCapsule" class="capsule tier-pill-free" onclick="UPSELF.openModal('redeemTokenModal')" title="输入管理员发放的临时令牌或长期令牌解锁会员">
+            🔑 免费版 · 输入订阅令牌
+          </div>
+
+          <!-- 顶部显眼管理员后台直达按钮 -->
+          <div class="capsule" style="border-color:rgba(139,92,246,0.55);background:rgba(139,92,246,0.16);color:#a78bfa;font-weight:800;" onclick="UPSELF.switchChannel('admin')" title="打开管理员令牌签发后台（或单独打开文件夹下的 admin.html）">
+            🛡️ 管理后台
+          </div>
+
+          <div class="capsule" onclick="UPSELF.openModal('bodyModal')" title="点击切换性别或调整身高体重三围">
+            <span>🧍</span>
+            <span id="bodySummaryText">男 · 176cm · 72kg</span>
+          </div>
+
+          <div class="capsule streak-pill" id="streakCountText">🔥 连续 14 天</div>
+          <div class="capsule" style="color:#d97706;font-weight:700;" id="mediaCountdownText" onclick="UPSELF.switchChannel('mediahub')">📝 月更闭环 1/4</div>
+        </div>
+      </header>
+
+      <!-- 主工作区：中央抖音舞台 + 右侧可折叠工作台抽屉 -->
+      <div class="workspace-body">
+        <main class="center-stage">
+          <div id="filterBar" class="filter-bar"></div>
+          <div id="creatorStoryStrip" class="creator-story-strip" style="display:none;"></div>
+          <div id="feedViewport" class="feed-viewport"></div>
+          <div id="fullStagePanel" class="full-stage-panel" style="display:none;"></div>
+        </main>
+
+        <aside id="rightDrawer" class="right-drawer">
+          <div class="drawer-header">
+            <span id="drawerTitle" class="drawer-title">🧍 实时身体分身控制台</span>
+            <button class="btn btn-ghost" style="padding:3px 8px;font-size:11.5px;" onclick="UPSELF.toggleDrawer()">✕</button>
+          </div>
+          <div id="drawerBody" class="drawer-body"></div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗 1：基础身体数字档案配置弹窗 -->
+  <div id="bodyModal" class="modal-backdrop" onclick="if(event.target===this)UPSELF.closeModal('bodyModal')">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="font-size:17px;font-weight:800;">👤 UPSELF 身体数字分身档案（驱动 3D 试衣体态与 TDEE 营养）</h3>
+        <button class="btn btn-ghost" onclick="UPSELF.closeModal('bodyModal')">完成并关闭</button>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;background:var(--bg-subbox);padding:10px 14px;border-radius:10px;border:1px solid var(--border-subtle);">
+        <span style="font-size:13px;font-weight:700;">选择性别（实时切换 3D 人体模型曲线与代谢计算公式）：</span>
+        <div style="display:flex;gap:8px;">
+          <span id="modalGenderF" class="chip" onclick="UPSELF.switchGender('女')">♀ 女生分身</span>
+          <span id="modalGenderM" class="chip active" onclick="UPSELF.switchGender('男')">♂ 男生分身</span>
+        </div>
+      </div>
+
+      <div class="spec-grid">
+        <div class="slider-row">
+          <label><span>身高 (cm)</span><b id="lbl_height">176</b></label>
+          <input id="inp_height" type="range" min="150" max="195" value="176" oninput="UPSELF.updateBody('height', this.value)" />
+        </div>
+        <div class="slider-row">
+          <label><span>体重 (kg)</span><b id="lbl_weight">72</b></label>
+          <input id="inp_weight" type="range" min="40" max="110" value="72" oninput="UPSELF.updateBody('weight', this.value)" />
+        </div>
+        <div class="slider-row">
+          <label><span>胸围 (cm)</span><b id="lbl_chest">96</b></label>
+          <input id="inp_chest" type="range" min="74" max="122" value="96" oninput="UPSELF.updateBody('chest', this.value)" />
+        </div>
+        <div class="slider-row">
+          <label><span>腰围 (cm)</span><b id="lbl_waist">82</b></label>
+          <input id="inp_waist" type="range" min="56" max="108" value="82" oninput="UPSELF.updateBody('waist', this.value)" />
+        </div>
+        <div class="slider-row">
+          <label><span>臀围 (cm)</span><b id="lbl_hip">95</b></label>
+          <input id="inp_hip" type="range" min="78" max="116" value="95" oninput="UPSELF.updateBody('hip', this.value)" />
+        </div>
+        <div class="slider-row">
+          <label><span>年龄 (岁)</span><b id="lbl_age">26</b></label>
+          <input id="inp_age" type="range" min="18" max="55" value="26" oninput="UPSELF.updateBody('age', this.value)" />
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-top:6px;">
+        <span style="font-size:12px;color:var(--text-secondary);">💡 修改性别或任意三维参数后，主舞台 3D 人模与饮食热量克数已同步实时更新</span>
+        <button class="btn btn-cyan" onclick="UPSELF.closeModal('bodyModal');UPSELF.openModal('creatorModal')">下一步：管理信任博主源 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗 2：跨平台信任博主源管理 -->
+  <div id="creatorModal" class="modal-backdrop" onclick="if(event.target===this)UPSELF.closeModal('creatorModal')">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="font-size:17px;font-weight:800;">📡 跨平台信任博主订阅池（拒绝黑盒软广 · 仅看我信任的人）</h3>
+        <button class="btn btn-ghost" onclick="UPSELF.closeModal('creatorModal')">关闭</button>
+      </div>
+      <div style="background:rgba(37,244,238,0.08);border:1px solid var(--border-active);padding:12px;border-radius:12px;display:flex;flex-direction:column;gap:8px;">
+        <div style="font-size:12.5px;font-weight:700;color:var(--dy-cyan-text);">+ 粘贴抖音 / B站 / 小红书链接导入新信任博主（模拟 Go 协程秒级解析）</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input id="creatorUrlInput" class="input-field" style="flex:1.5;min-width:200px;" placeholder="粘贴 https://www.bilibili.com/... 或小红书/抖音链接" />
+          <input id="creatorNameInput" class="input-field" style="flex:1;min-width:120px;" placeholder="博主昵称 (可选)" />
+          <select id="creatorDomainSelect" class="select-field" style="width:120px;">
+            <option value="穿搭">穿搭</option>
+            <option value="护肤">护肤</option>
+            <option value="健身">健身</option>
+            <option value="饮食">饮食</option>
+            <option value="学外语">学外语</option>
+            <option value="提高认知">提高认知</option>
+            <option value="副业">副业</option>
+            <option value="工作技能">工作技能</option>
+            <option value="兴趣">兴趣</option>
+            <option value="情感学习">情感学习</option>
+          </select>
+          <button class="btn btn-primary" onclick="UPSELF.importCreatorUrl()">解析入库</button>
+        </div>
+      </div>
+      <div id="creatorModalList" style="display:flex;flex-direction:column;gap:8px;max-height:330px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- 弹窗 3：录入个人衣橱新衣物 -->
+  <div id="addClothModal" class="modal-backdrop" onclick="if(event.target===this)UPSELF.closeModal('addClothModal')">
+    <div class="modal-card" style="width:480px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="font-size:17px;font-weight:800;">🧥 录入我的自有衣物至数字衣橱</h3>
+        <button class="btn btn-ghost" onclick="UPSELF.closeModal('addClothModal')">取消</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <input id="newClothName" class="input-field" placeholder="单品名称，如：优衣库 灯芯绒宽松夹克 / 高腰直筒裤" />
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <select id="newClothCat" class="select-field">
+            <option value="外套">品类：外套</option>
+            <option value="中层">品类：中层 (毛衣/衬衫/卫衣)</option>
+            <option value="内搭">品类：内搭 (T恤/打底)</option>
+            <option value="下装">品类：下装 (西裤/阔腿裤)</option>
+          </select>
+          <input id="newClothBrand" class="input-field" value="优衣库" placeholder="品牌" />
+          <select id="newClothFabric" class="select-field">
+            <option value="混纺">面料：混纺</option>
+            <option value="涤纶">面料：涤纶</option>
+            <option value="美利奴羊毛">面料：美利奴羊毛</option>
+            <option value="重磅纯棉">面料：重磅纯棉</option>
+          </select>
+          <select id="newClothSeason" class="select-field">
+            <option value="冬季">主穿季节：冬季</option>
+            <option value="春季">主穿季节：春季</option>
+            <option value="夏季">主穿季节：夏季</option>
+            <option value="秋季">主穿季节：秋季</option>
+          </select>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="font-size:12.5px;color:var(--text-desc);">选择衣物主色调 (将用于 3D 上身渲染)：</span>
+          <input id="newClothColor" type="color" value="#3b4252" style="width:48px;height:32px;border:none;background:transparent;cursor:pointer;" />
+        </div>
+        <button class="btn btn-primary" onclick="UPSELF.addCustomCloth()">保存入衣橱并刷新今日搭配</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗 4：长期学习 AI 自动拆课与打卡计划生成器 -->
+  <div id="courseModal" class="modal-backdrop" onclick="if(event.target===this)UPSELF.closeModal('courseModal')">
+    <div class="modal-card" style="width:540px;">
+      <input type="hidden" id="courseTargetModKey" value="cognition" />
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 id="courseModalTitle" style="font-size:16.5px;font-weight:800;">✨ AI 自动生成学习课程与打卡计划</h3>
+        <button class="btn btn-ghost" onclick="UPSELF.closeModal('courseModal')">取消</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <label style="font-size:12.5px;color:var(--text-desc);">1. 选择目标学习语言 / 信源语种：</label>
+        <select id="courseLangSelect" class="select-field"></select>
+
+        <label style="font-size:12.5px;color:var(--text-desc);">2. 粘贴 B站/小红书/抖音合集链接 或 输入自定义学习资料主题：</label>
+        <textarea id="courseCustomInput" class="textarea-field" rows="3" placeholder="例如：粘贴 B站 30集系统课链接，或输入《纳瓦尔宝典英文原版 PDF》《Java+Go 高并发网关实战笔记》..."></textarea>
+
+        <button class="btn btn-primary" onclick="UPSELF.generateAICourse()">🤖 一键生成 30 天结构化微课与打卡日历</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗 5：用户侧「订阅令牌兑换激活」弹窗（支持临时令牌 VIP & 长期令牌 PRO） -->
+  <div id="redeemTokenModal" class="modal-backdrop" onclick="if(event.target===this)UPSELF.closeModal('redeemTokenModal')">
+    <div class="modal-card" style="width:560px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="font-size:17px;font-weight:800;">🔑 输入订阅令牌激活会员特权</h3>
+        <button class="btn btn-ghost" onclick="UPSELF.closeModal('redeemTokenModal')">关闭</button>
+      </div>
+
+      <div class="spec-grid">
+        <div class="spec-box" style="border-color:rgba(59,130,246,0.4);">
+          <div style="font-size:13px;font-weight:800;color:#3b82f6;">💎 临时令牌 (7天/30天 VIP)</div>
+          <div style="font-size:12px;color:var(--text-secondary);margin-top:4px;line-height:1.5;">
+            • 解锁<b>自定义全局背景图</b>（上传本地图/艺术壁纸）<br/>
+            • 全站 10 大频道与 3D 试衣无限畅刷
+          </div>
+        </div>
+        <div class="spec-box" style="border-color:rgba(245,158,11,0.5);">
+          <div style="font-size:13px;font-weight:800;color:#f59e0b;">👑 长期令牌 (年卡/永久 PRO)</div>
+          <div style="font-size:12px;color:var(--text-secondary);margin-top:4px;line-height:1.5;">
+            • 包含 VIP 自定义背景图全部权益<br/>
+            • <b>独家解锁「碎片化 / 长期 / 个人资产」三大菜单自定义添加</b>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;">
+        <input id="userRedeemInput" class="input-field" placeholder="粘贴管理员发放的令牌码，如 UP-LONG-PERM-PRO888" />
+        <button class="btn btn-primary" style="white-space:nowrap;" onclick="UPSELF.redeemTokenFromModal()">立即核销激活</button>
+      </div>
+
+      <div style="background:var(--bg-subbox);border:1px dashed var(--border-subtle);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;">
+        <div style="font-size:12px;color:var(--text-secondary);">💡 <b>原型演示快捷通道</b>：您可以去左下角【🛡️ 管理员后台】亲手签发新令牌，或直接点击下方预置令牌 1 秒核销体验：</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-cyan" style="font-size:11.5px;padding:6px 10px;" onclick="UPSELF.redeemTokenByCode('UP-TMP-30D-V7P31A');UPSELF.closeModal('redeemTokenModal')">
+            ⚡ 体验激活「30天临时 VIP 令牌」
+          </button>
+          <button class="btn btn-amber" style="font-size:11.5px;padding:6px 10px;" onclick="UPSELF.redeemTokenByCode('UP-LONG-PERM-PRO888');UPSELF.closeModal('redeemTokenModal')">
+            👑 体验激活「永久长期 PRO 令牌」
+          </button>
+          <button class="btn btn-ghost" style="font-size:11.5px;padding:6px 10px;" onclick="UPSELF.closeModal('redeemTokenModal');UPSELF.switchChannel('admin')">
+            🛡️ 前往管理员后台签发新令牌 →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗 6：会员专属「自定义全局背景图」设置弹窗 -->
+  <div id="wallpaperModal" class="modal-backdrop" onclick="if(event.target===this)UPSELF.closeModal('wallpaperModal')">
+    <div class="modal-card" style="width:560px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="font-size:17px;font-weight:800;">🖼️ 会员专属 · 自定义全局背景图设置</h3>
+        <button class="btn btn-ghost" onclick="UPSELF.closeModal('wallpaperModal')">完成</button>
+      </div>
+
+      <div>
+        <div class="spec-label" style="font-weight:700;margin-bottom:6px;">方式一：从电脑本地上传任意高清图片（零延迟本地渲染）</div>
+        <input type="file" accept="image/*" class="input-field" onchange="UPSELF.onLocalWallpaperFile(this)" />
+      </div>
+
+      <div>
+        <div class="spec-label" style="font-weight:700;margin-bottom:6px;">方式二：粘贴任意网络壁纸图片链接 (URL)</div>
+        <div style="display:flex;gap:8px;">
+          <input id="wpCustomUrlInput" class="input-field" placeholder="https://example.com/my-wallpaper.jpg" />
+          <button class="btn btn-cyan" style="white-space:nowrap;" onclick="UPSELF.applyUrlWallpaper()">应用链接</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="spec-label" style="font-weight:700;margin-bottom:8px;">方式三：一键选用内置高审美艺术流光背景</div>
+        <div id="wpPresetGrid" class="wp-preset-grid"></div>
+      </div>
+
+      <div class="slider-row">
+        <label><span>背景透景浓度（自动配合毛玻璃面板保障文字清晰）</span><b id="wpOpacityVal">55%</b></label>
+        <input type="range" min="15" max="90" value="55" oninput="UPSELF.updateWallpaperOpacity(this.value)" />
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <button class="btn btn-ghost" onclick="UPSELF.clearWallpaper()">🗑️ 清除背景图恢复纯色</button>
+        <button class="btn btn-primary" onclick="UPSELF.closeModal('wallpaperModal')">保存当前背景</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗 7：PRO 用户专属「三大菜单分组自定义添加频道」弹窗 -->
+  <div id="addCustomMenuModal" class="modal-backdrop" onclick="if(event.target===this)UPSELF.closeModal('addCustomMenuModal')">
+    <div class="modal-card" style="width:540px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="font-size:17px;font-weight:800;">👑 PRO 专属 · 自定义扩展左侧菜单频道</h3>
+        <button class="btn btn-ghost" onclick="UPSELF.closeModal('addCustomMenuModal')">取消</button>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:10px;">
+        <div>
+          <label style="font-size:12px;color:var(--text-secondary);">1. 选择挂载的菜单分组：</label>
+          <select id="customMenuGroupSelect" class="select-field" style="margin-top:4px;" onchange="UPSELF.onCustomMenuGroupChange(this.value)">
+            <option value="short">⚡ 碎片化提升流 (抖音滑卡形态)</option>
+            <option value="long">🎯 长期主义打卡室 (AI 30天微课+热力图)</option>
+            <option value="asset">🗂️ 个人数字资产与输出 (网格收藏库)</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:12px;color:var(--text-secondary);">2. 选择频道图标：</label>
+          <select id="customMenuIconSelect" class="select-field" style="margin-top:4px;">
+            <option value="📈">📈 投资理财</option>
+            <option value="🌸">🌸 香氛气味</option>
+            <option value="🧘">🧘 冥想睡眠</option>
+            <option value="📚">📚 深度书单</option>
+            <option value="🎒">🎒 数码EDC</option>
+            <option value="🎸">🎸 乐器创作</option>
+            <option value="🍷">🍷 品味生活</option>
+            <option value="🚀">🚀 个人项目</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label style="font-size:12px;color:var(--text-secondary);">3. 自定义频道名称：</label>
+        <input id="customMenuNameInput" class="input-field" style="margin-top:4px;" placeholder="例如：11. 香水与气味管理 / 指数基金定投 / 我的年度书单" />
+      </div>
+
+      <div>
+        <label style="font-size:12px;color:var(--text-secondary);">4. 绑定信任博主或核心参考资料源：</label>
+        <input id="customMenuSourceInput" class="input-field" style="margin-top:4px;" placeholder="例如：B站@巫师财经 / 小红书@香评笔记 / 自定义PDF资料" />
+      </div>
+
+      <div>
+        <label style="font-size:12px;color:var(--text-secondary);">5. 频道核心目标或首条行动准则：</label>
+        <textarea id="customMenuDescInput" class="textarea-field" rows="2" style="margin-top:4px;" placeholder="简述您在该自定义频道想要达成的每日执行标准或长期目标..."></textarea>
+      </div>
+
+      <div id="customMenuMediaRow" style="display:none;align-items:center;gap:8px;background:rgba(245,158,11,0.1);padding:9px 12px;border-radius:8px;border:1px solid rgba(245,158,11,0.35);">
+        <input id="customMenuNeedMedia" type="checkbox" checked style="width:16px;height:16px;accent-color:#f59e0b;cursor:pointer;" />
+        <label for="customMenuNeedMedia" style="font-size:12.5px;font-weight:700;cursor:pointer;">每月需输出 1 篇总结发布到自媒体（自动同步至「月度自媒体工作台」）</label>
+      </div>
+
+      <button class="btn btn-amber" onclick="UPSELF.confirmCreateCustomMenu()">✨ 立即创建并挂载至左侧菜单栏</button>
+    </div>
+  </div>
+
+  <!-- 全局轻提示容器 -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="./data.js"></script>
+  <script src="./api-client.js"></script>
+  <script src="./avatar3d.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UPSELF · 独自成长 — 独立管理员后台系统 (订阅令牌签发与用户管理)</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body style="overflow-y:auto;">
+  <div class="app-shell" style="height:100vh;">
+    <!-- 管理员后台专属左侧导航 -->
+    <aside class="sidebar">
+      <div class="brand-box">
+        <div class="brand-logo" style="background:linear-gradient(135deg,#8b5cf6,#ec4899);">AD</div>
+        <div>
+          <div class="brand-title">UPSELF 管理中台</div>
+          <div class="brand-sub">Admin Subscription Console</div>
+        </div>
+      </div>
+
+      <div class="nav-scroll">
+        <div class="nav-group-header"><span class="nav-group-title">🔑 商业化订阅管理</span></div>
+        <div class="nav-item active" data-tab="tokens" onclick="ADMIN.switchTab('tokens')">
+          <div class="nav-left"><span class="nav-icon">🎫</span><span>临时/长期令牌签发</span></div>
+          <span class="nav-badge hot">核心</span>
+        </div>
+        <div class="nav-item" data-tab="users" onclick="ADMIN.switchTab('users')">
+          <div class="nav-left"><span class="nav-icon">👥</span><span>付费订阅用户列表</span></div>
+        </div>
+        <div class="nav-item" data-tab="creators" onclick="ADMIN.switchTab('creators')">
+          <div class="nav-left"><span class="nav-icon">📡</span><span>全局推荐博主源库</span></div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <a href="./index.html" style="text-decoration:none;">
+          <div class="admin-entry-btn" style="border-color:var(--dy-cyan-text);color:var(--dy-cyan-text);">
+            <span>🏠 打开用户前台 (index.html)</span>
+            <span>↗</span>
+          </div>
+        </a>
+      </div>
+    </aside>
+
+    <!-- 右侧管理主界面 -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <span style="font-size:15px;font-weight:800;">🛡️ UPSELF · 独自成长 — 管理员运营与令牌控制中心</span>
+          <span class="nav-badge hot">已与前台 index.html 实时数据互通</span>
+        </div>
+        <div class="topbar-right">
+          <button type="button" class="capsule" id="adminLogin" hidden onclick="ADMIN.login()">管理员登录</button>
+          <div id="adminThemeBtn" class="capsule" onclick="ADMIN.toggleTheme()">☀️ 白天模式</div>
+          <a href="./index.html" style="text-decoration:none;">
+            <div class="capsule" style="border-color:var(--dy-red);color:var(--dy-red);font-weight:700;">🚀 跳转用户前台核销测试 →</div>
+          </a>
+        </div>
+      </header>
+
+      <div class="workspace-body" style="padding:16px 22px;overflow-y:auto;">
+        <div id="adminStage" class="full-stage-panel"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="./data.js"></script>
+  <script src="./api-client.js"></script>
+  <script>
+    (function () {
+      const STORAGE_KEY = "upself_shared_tokens_v2";
+      const api = window.UPSELF_API;
+      let theme = "dark";
+      try { theme = localStorage.getItem("upself_theme") || theme; } catch {}
+      let activeTab = "tokens";
+
+      function loadTokens() {
+        if (api.online) return api.summary?.tokens || [];
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(window.RP_DATA.adminTokens)); } catch {}
+        return window.RP_DATA.adminTokens;
+      }
+
+      function saveTokens(list) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch {}
+      }
+
+      function toast(msg) {
+        const wrap = document.getElementById("toastContainer");
+        const el = document.createElement("div");
+        el.className = "toast";
+        el.textContent = msg;
+        wrap.appendChild(el);
+        setTimeout(() => el.remove(), 2600);
+      }
+
+      function applyTheme() {
+        document.documentElement.setAttribute("data-theme", theme);
+        document.getElementById("adminThemeBtn").textContent = theme === "dark" ? "☀️ 白天模式" : "🌙 深黑模式";
+      }
+
+      function render() {
+        applyTheme();
+        document.querySelectorAll(".nav-item").forEach(el => {
+          el.classList.toggle("active", el.dataset.tab === activeTab);
+        });
+
+        const tokens = loadTokens();
+        const stage = document.getElementById("adminStage");
+
+        if (activeTab === "tokens") {
+          const unused = tokens.filter(t => t.status === "unused").length;
+          const active = tokens.filter(t => t.status === "active").length;
+          const rev = api.summary?.totalRevenue ?? tokens.filter(t => t.status !== "revoked").reduce((s, t) => s + (Number(t.price) || 0), 0);
+
+          stage.innerHTML = `
+            <div>
+              <h2 style="font-size:20px;font-weight:800;">🎫 订阅令牌签发与生命周期管理（临时令牌 & 长期令牌）</h2>
+              <p style="font-size:13px;color:var(--text-secondary);margin-top:4px;">
+                在此生成的任意令牌已实时写入本地共享存储，您可以直接点击【复制令牌】，前往 <a href="./index.html" style="color:var(--dy-cyan-text);font-weight:700;">用户前台 (index.html)</a> 右上角「🔑 输入订阅令牌」粘贴激活！
+              </p>
+            </div>
+
+            <div class="admin-stats-grid">
+              <div class="admin-stat-card"><div class="spec-label">累计签发令牌</div><div style="font-size:24px;font-weight:900;margin-top:4px;">${tokens.length} 枚</div></div>
+              <div class="admin-stat-card"><div class="spec-label">待发放库存</div><div style="font-size:24px;font-weight:900;margin-top:4px;color:var(--accent-blue);">${unused} 枚</div></div>
+              <div class="admin-stat-card"><div class="spec-label">生效中付费用户</div><div style="font-size:24px;font-weight:900;margin-top:4px;color:var(--accent-emerald);">${active} 人</div></div>
+              <div class="admin-stat-card"><div class="spec-label">累计订阅流水</div><div style="font-size:24px;font-weight:900;margin-top:4px;color:var(--accent-amber);">¥ ${rev.toFixed(1)}</div></div>
+            </div>
+
+            <div class="spec-box" style="padding:18px;border-color:rgba(139,92,246,0.45);">
+              <div style="font-size:14px;font-weight:800;margin-bottom:12px;color:var(--accent-purple);">⚡ 签发新令牌（临时体验/月卡 vs 长期年卡/永久卡）</div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;align-items:end;">
+                <div>
+                  <div class="spec-label">1. 令牌类型与有效期</div>
+                  <select id="durSel" class="select-field" onchange="ADMIN.syncPreset(this.value)">
+                    <option value="TMP|3天 (临时体验卡)|VIP|0">临时令牌 · 3天免费体验 (VIP)</option>
+                    <option value="TMP|7天 (临时周卡)|VIP|9.9">临时令牌 · 7天周卡 (VIP)</option>
+                    <option value="TMP|30天 (临时月卡)|VIP|19.9">临时令牌 · 30天月卡 (VIP)</option>
+                    <option value="TMP|90天 (季度订阅)|PRO|58">临时令牌 · 90天季卡 (PRO)</option>
+                    <option value="LONG|365天 (年度长期卡)|PRO|128" selected>长期令牌 · 365天年卡 (PRO)</option>
+                    <option value="LONG|永久有效 (终身长期卡)|PRO|299">长期令牌 · 永久终身卡 (PRO)</option>
+                  </select>
+                </div>
+                <div>
+                  <div class="spec-label">2. 权益等级 (VIP背景图 / PRO加菜单)</div>
+                  <select id="tierSel" class="select-field">
+                    <option value="VIP">💎 VIP会员 (解锁自定义背景图)</option>
+                    <option value="PRO" selected>👑 PRO会员 (背景图 + 三大菜单自定义添加)</option>
+                  </select>
+                </div>
+                <div>
+                  <div class="spec-label">3. 订单金额 (¥)</div>
+                  <input id="priceInp" type="number" class="input-field" value="128" />
+                </div>
+                <div>
+                  <div class="spec-label">4. 付费客户备注</div>
+                  <input id="noteInp" type="text" class="input-field" placeholder="如：微信付款-客户@小林" />
+                </div>
+                <div>
+                  <button class="btn btn-primary" style="width:100%;padding:9px 14px;" onclick="ADMIN.createToken()">🔑 立即签发令牌</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>订阅令牌码</th>
+                    <th>分类</th>
+                    <th>有效周期</th>
+                    <th>会员等级</th>
+                    <th>金额</th>
+                    <th>当前状态</th>
+                    <th>客户备注</th>
+                    <th>签发时间</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${tokens.map(t => {
+                    const stCls = t.status === "active" ? "st-active" : t.status === "revoked" ? "st-revoked" : "st-unused";
+                    const stLabel = t.status === "active" ? "已核销使用中" : t.status === "revoked" ? "已吊销失效" : "待核销";
+                    return `
+                      <tr>
+                        <td><span class="token-code">${t.code}</span></td>
+                        <td><b>${t.kind}</b></td>
+                        <td>${t.durationLabel}</td>
+                        <td><span class="nav-badge ${t.tier === "PRO" ? "pro-tag" : "hot"}">${t.tier}</span></td>
+                        <td>¥${t.price}</td>
+                        <td><span class="status-dot ${stCls}">${stLabel}</span></td>
+                        <td style="color:var(--text-secondary);">${t.note}</td>
+                        <td style="color:var(--text-muted);font-size:11.5px;">${t.createdAt}</td>
+                        <td>
+                          <div style="display:flex;gap:6px;">
+                            <button class="btn btn-cyan" style="padding:4px 9px;font-size:11.5px;" onclick="ADMIN.copy('${t.code}')">📋 复制发给用户</button>
+                            ${t.status !== "revoked" ? `<button class="btn btn-ghost" style="padding:4px 8px;font-size:11.5px;color:#ef4444;" onclick="ADMIN.revoke('${t.code}')">🚫 吊销</button>` : ""}
+                          </div>
+                        </td>
+                      </tr>
+                    `;
+                  }).join("")}
+                </tbody>
+              </table>
+            </div>
+          `;
+        } else if (activeTab === "users") {
+          const activeTokens = tokens.filter(t => t.status === "active");
+          stage.innerHTML = `
+            <h2 style="font-size:20px;font-weight:800;">👥 已激活付费订阅用户列表</h2>
+            <p style="font-size:13px;color:var(--text-secondary);">展示所有已通过临时令牌或长期令牌完成核销绑定的会员用户（当前共 ${activeTokens.length} 位生效中）：</p>
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead><tr><th>绑定令牌</th><th>订阅类型</th><th>会员等级</th><th>解锁特权清单</th><th>客户备注</th><th>操作</th></tr></thead>
+                <tbody>
+                  ${activeTokens.length ? activeTokens.map(t => `
+                    <tr>
+                      <td><span class="token-code">${t.code}</span></td>
+                      <td>${t.kind} (${t.durationLabel})</td>
+                      <td><span class="nav-badge ${t.tier === "PRO" ? "pro-tag" : "hot"}">${t.tier}</span></td>
+                      <td>${t.tier === "PRO" ? "自定义背景图 + 碎片化/长期/个人资产自定义菜单扩展" : "自定义全局背景图"}</td>
+                      <td>${t.note}</td>
+                      <td><button class="btn btn-ghost" style="padding:4px 9px;font-size:11.5px;color:#ef4444;" onclick="ADMIN.revoke('${t.code}')">强制下线吊销</button></td>
+                    </tr>
+                  `).join("") : `<tr><td colspan="6" style="text-align:center;padding:28px;color:var(--text-muted);">暂无已核销令牌，请先在「令牌签发」页复制任意令牌前往前台激活体验</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          `;
+        } else {
+          stage.innerHTML = `
+            <h2 style="font-size:20px;font-weight:800;">📡 全局默认种子信任博主池管理</h2>
+            <div class="wardrobe-grid">
+              ${window.RP_DATA.creators.map(c => `
+                <div class="wardrobe-item">
+                  <div style="font-weight:800;">[${c.platform}] @${c.name}</div>
+                  <div style="font-size:12px;color:var(--dy-cyan-text);">所属频道：${c.domain}</div>
+                  <div style="font-size:12px;color:var(--text-secondary);">${c.desc}</div>
+                </div>
+              `).join("")}
+            </div>
+          `;
+        }
+      }
+
+      window.ADMIN = {
+        async login() {
+          const summary = await api.loadAdmin(true);
+          toast(summary ? "管理员已登录" : "管理员密钥无效或服务暂不可用");
+          render();
+        },
+        switchTab(t) { activeTab = t; render(); },
+        toggleTheme() {
+          theme = theme === "dark" ? "light" : "dark";
+          try { localStorage.setItem("upself_theme", theme); } catch {}
+          render();
+        },
+        syncPreset(val) {
+          const p = val.split("|");
+          document.getElementById("tierSel").value = p[2];
+          document.getElementById("priceInp").value = p[3];
+        },
+        async createToken() {
+          const p = document.getElementById("durSel").value.split("|");
+          const isLong = p[0] === "LONG";
+          const tier = document.getElementById("tierSel").value;
+          const price = Number(document.getElementById("priceInp").value) || 0;
+          const note = document.getElementById("noteInp").value.trim() || "私域付费订阅用户";
+          if (await api.ready) {
+            const issued = await api.issue(p, tier, price, note);
+            toast(issued ? `已签发 ${issued.code}` : "签发失败，请检查管理员登录及参数");
+            return render();
+          }
+          const rand = Math.random().toString(36).substring(2, 8).toUpperCase();
+          const code = `${isLong ? "UP-LONG" : "UP-TMP"}-${tier}-${rand}`;
+          const now = new Date();
+          const ts = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")} ${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+
+          const list = loadTokens();
+          list.unshift({
+            code,
+            kind: isLong ? "长期令牌" : "临时令牌",
+            durationLabel: p[1],
+            tier,
+            price,
+            status: "unused",
+            note,
+            createdAt: ts
+          });
+          saveTokens(list);
+          document.getElementById("noteInp").value = "";
+          toast(`✅ 已签发${isLong ? "长期" : "临时"}令牌 ${code}（已自动同步至前台可立即核销）`);
+          render();
+        },
+        copy(code) {
+          if (navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {});
+          toast(`📋 已复制令牌 ${code}！现在可去 index.html 右上角粘贴核销`);
+        },
+        async revoke(code) {
+          if (await api.ready) {
+            const revoked = await api.revoke(code);
+            toast(revoked ? `已吊销 ${code}` : "吊销失败，请检查管理员登录");
+            return render();
+          }
+          const list = loadTokens();
+          const item = list.find(x => x.code === code);
+          if (item) item.status = "revoked";
+          saveTokens(list);
+          toast(`🚫 已吊销令牌 ${code}，前台对应会员权限将实时失效`);
+          render();
+        }
+      };
+
+      window.addEventListener("storage", () => render());
+      window.addEventListener("DOMContentLoaded", async () => {
+        document.getElementById("adminLogin").hidden = !(await api.ready);
+        render();
+      });
+      window.addEventListener("focus", async () => {
+        if (api.online && api.summary) { await api.loadAdmin(); render(); }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+server.port: 8081
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://postgres:5432/upself}
+    username: ${SPRING_DATASOURCE_USERNAME:upself}
+    password: ${SPRING_DATASOURCE_PASSWORD:upself123456}
+  sql.init.mode: always
+  data.redis:
+    host: ${REDIS_HOST:redis}
+    port: ${REDIS_PORT:6379}
+    password: ${REDIS_PASSWORD:}
+    connect-timeout: 300ms
+    timeout: 300ms
+management.health.redis.enabled: false
