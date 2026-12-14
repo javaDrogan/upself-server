@@ -118,9 +118,16 @@ func Guard(cfg config.Config, cache *store.Store, next http.Handler) http.Handle
 			reject(429, "LIMIT", "请求过于频繁")
 			return
 		}
-		if strings.HasPrefix(path, "/api/v1/admin/") && (cfg.AdminKey == "" || subtle.ConstantTimeCompare([]byte(cfg.AdminKey), []byte(request.Header.Get("X-Admin-Key"))) != 1) {
-			reject(401, "ADMIN_REQUIRED", "请配置管理员密钥")
-			return
+		if strings.HasPrefix(path, "/api/v1/admin/") {
+			if cfg.AdminKey == "" {
+				reject(401, "ADMIN_KEY_UNCONFIGURED", "服务端未配置 UPSELF_ADMIN_KEY 管理员密钥")
+				return
+			}
+			provided := strings.TrimSpace(request.Header.Get("X-Admin-Key"))
+			if subtle.ConstantTimeCompare([]byte(cfg.AdminKey), []byte(provided)) != 1 {
+				reject(401, "ADMIN_AUTH_REQUIRED", "管理员鉴权失败：请在请求头携带有效的 X-Admin-Key")
+				return
+			}
 		}
 		request.Header.Del("X-Admin-Key")
 		code := strings.TrimSpace(request.Header.Get("X-Upself-Token"))

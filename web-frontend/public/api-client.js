@@ -4,7 +4,7 @@
     try { return window[storage].getItem(name) || ""; } catch { return ""; }
   };
   let token = read("localStorage", key);
-  let adminKey = read("sessionStorage", "upself_admin_key");
+  let adminKey = read("sessionStorage", "upself_admin_key").trim();
   const clean = value => {
     if (typeof value === "string") return value.replaceAll("<", "＜").replaceAll(">", "＞").replaceAll('"', "＂").replaceAll("'", "＇");
     if (Array.isArray(value)) return value.map(clean);
@@ -12,42 +12,80 @@
       [name, ["payloadJson", "cssBg", "imageUrl", "draft"].includes(name) ? item : clean(item)]));
     return value;
   };
-  async function request(path, body, method = body === undefined ? "GET" : "POST") {
+  async function request(path, body, method = body === undefined ? "GET" : "POST", opts = {}) {
+    api.lastError = "";
     if (location.protocol === "file:") return null;
+    const isAdmin = path.startsWith("admin/");
     const headers = { Accept: "application/json" };
     if (body !== undefined) headers["Content-Type"] = "application/json";
     if (token) headers["X-Upself-Token"] = token;
-    if (adminKey && path.startsWith("admin/")) headers["X-Admin-Key"] = adminKey;
+    if (adminKey && isAdmin) headers["X-Admin-Key"] = adminKey;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), path.endsWith("generate") ? 30000 : 5000);
     try {
       const response = await fetch("/api/v1/" + path, { method, headers, body: JSON.stringify(body), signal: controller.signal, cache: "no-store" });
-      if (!response.ok) return null;
+      if (!response.ok) {
+        const error = await response.json().catch(() => null);
+        api.lastError = error?.message || ("HTTP " + response.status);
+        if (response.status === 401 && isAdmin) {
+          api.setAdminKey("");
+          api.summary = null;
+          if (opts.promptOn401) {
+            const entered = (prompt("管理员鉴权失败或未登录，请输入管理员密钥 (X-Admin-Key)：") || "").trim();
+            if (entered) {
+              api.setAdminKey(entered);
+              return request(path, body, method, { ...opts, promptOn401: false });
+            }
+          }
+        }
+        return null;
+      }
       return response.status === 204 ? true : clean(await response.json());
     } catch { return null; } finally { clearTimeout(timeout); }
   }
+  function ensureAdminKey() {
+    api.lastError = "";
+    if (!adminKey) api.setAdminKey(prompt("请输入管理员密钥 (X-Admin-Key)："));
+    return api.hasAdminKey();
+  }
   const api = window.UPSELF_API = {
-    online: false, feed: null, summary: null, request, clean,
+    online: false, feed: null, summary: null, lastError: "", request, clean,
     setToken(code) {
       token = code || "";
       try { localStorage.setItem(key, token); } catch {}
     },
+    hasAdminKey() { return !!adminKey; },
+    setAdminKey(val) {
+      adminKey = (val || "").trim();
+      try {
+        if (adminKey) sessionStorage.setItem("upself_admin_key", adminKey);
+        else sessionStorage.removeItem("upself_admin_key");
+      } catch {}
+    },
     async loadAdmin(ask = false) {
+      this.lastError = "";
       if (ask) {
-        adminKey = prompt("请输入网关管理员密钥（仅本次会话保存）") || "";
-        try { sessionStorage.setItem("upself_admin_key", adminKey); } catch {}
+        const entered = prompt("请输入网关管理员密钥 (X-Admin-Key)：", adminKey);
+        if (entered === null) return this.summary;
+        this.setAdminKey(entered);
       }
-      this.summary = await request("admin/tokens");
+      if (!adminKey) {
+        this.summary = null;
+        return null;
+      }
+      this.summary = await request("admin/tokens", undefined, "GET", { promptOn401: ask });
       return this.summary;
     },
     async issue(parts, tier, price, note) {
+      if (!ensureAdminKey()) return null;
       const result = await request("admin/tokens/issue", { kind: parts[0], tier, price, note,
-        durationLabel: parts[1], durationDays: parseInt(parts[1], 10) || 0 });
+        durationLabel: parts[1], durationDays: parseInt(parts[1], 10) || 0 }, "POST", { promptOn401: true });
       if (result) await this.loadAdmin();
       return result;
     },
     async revoke(code) {
-      const result = await request(`admin/tokens/${encodeURIComponent(code)}/revoke`, {});
+      if (!ensureAdminKey()) return null;
+      const result = await request(`admin/tokens/${encodeURIComponent(code)}/revoke`, {}, "POST", { promptOn401: true });
       if (result) await this.loadAdmin();
       return result;
     },
@@ -67,7 +105,7 @@
     api.feed = await request("feed/recommend");
     if (!Array.isArray(api.feed?.videos)) return false;
     api.online = true;
-    await api.loadAdmin();
+    if (adminKey) await api.loadAdmin(false);
     return true;
   })();
 })();

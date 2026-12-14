@@ -1154,7 +1154,7 @@
           </p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          ${api.online ? '<button class="btn btn-ghost" onclick="UPSELF.loginAdmin()">管理员登录</button>' : ''}
+          ${api.online ? `<button class="btn btn-ghost" onclick="UPSELF.loginAdmin()">${api.summary ? "🔐 已认证 (切换密钥)" : "🔑 管理员登录"}</button>` : ""}
           <a href="./admin.html" target="_blank" style="text-decoration:none;">
             <button class="btn btn-ghost">↗ 新窗口打开独立后台 (admin.html)</button>
           </a>
@@ -1162,6 +1162,14 @@
         </div>
       </div>
 
+      ${api.online && !api.summary ? `
+        <div class="spec-box" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <input id="appInlineAdminKey" type="password" class="input-field" aria-label="管理员密钥 X-Admin-Key"
+            placeholder="输入管理员密钥 X-Admin-Key（默认部署：upself_admin_2026）"
+            onkeydown="if(event.key==='Enter')UPSELF.submitInlineAdminKey()" />
+          <button type="button" class="btn btn-cyan" onclick="UPSELF.submitInlineAdminKey()">🔓 验证并加载台账</button>
+        </div>
+      ` : ""}
       <div class="admin-stats-grid">
         <div class="admin-stat-card">
           <div class="spec-label">已签发总令牌数</div>
@@ -1657,7 +1665,14 @@
     },
 
     async loginAdmin() {
-      if (!await api.loadAdmin(true)) showToast("管理员登录失败");
+      if (!await api.loadAdmin(true)) showToast(api.lastError || "管理员登录失败");
+      renderCenterStage();
+    },
+
+    async submitInlineAdminKey() {
+      api.setAdminKey(document.getElementById("appInlineAdminKey").value);
+      const summary = await api.loadAdmin(false);
+      showToast(summary ? "管理员已登录" : api.lastError || "管理员密钥无效");
       renderCenterStage();
     },
 
@@ -1669,8 +1684,10 @@
       const price = Number(document.getElementById("adminTokenPrice").value) || 0;
       const note = document.getElementById("adminTokenNote").value.trim() || "管理员后台手动签发订阅客户";
       if (await api.ready) {
+        const inlineKey = document.getElementById("appInlineAdminKey")?.value.trim();
+        if (inlineKey) api.setAdminKey(inlineKey);
         const issued = await api.issue(durVal, tier, price, note);
-        showToast(issued ? `已签发 ${issued.code}` : "签发失败，请检查管理员登录及参数");
+        showToast(issued ? `已签发 ${issued.code}` : api.lastError || "签发失败，请先完成管理员密钥验证");
         return renderCenterStage();
       }
 
@@ -1759,7 +1776,10 @@
 
     async revokeAdminToken(code) {
       if (await api.ready) {
-        if (!await api.revoke(code)) return showToast("吊销失败，请确认管理员登录");
+        if (!await api.revoke(code)) {
+          showToast(api.lastError || "吊销失败，请确认管理员登录");
+          return renderCenterStage();
+        }
         await restoreMembership();
         return renderAll();
       }

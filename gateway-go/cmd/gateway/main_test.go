@@ -61,6 +61,51 @@ func TestGuard(t *testing.T) {
 		}
 	}
 }
+func TestAdminGuard(t *testing.T) {
+	previous := http.DefaultTransport
+	defer func() { http.DefaultTransport = previous }()
+
+	for _, test := range []struct {
+		name, adminKey, provided, code, message string
+		status                                  int
+	}{
+		{"unconfigured", "", "", "ADMIN_KEY_UNCONFIGURED", "服务端未配置 UPSELF_ADMIN_KEY 管理员密钥", http.StatusUnauthorized},
+		{"missing header", "secret-key", "", "ADMIN_AUTH_REQUIRED", "管理员鉴权失败：请在请求头携带有效的 X-Admin-Key", http.StatusUnauthorized},
+		{"wrong header", "secret-key", "wrong-key", "ADMIN_AUTH_REQUIRED", "管理员鉴权失败：请在请求头携带有效的 X-Admin-Key", http.StatusUnauthorized},
+		{"valid header with whitespace", "secret-key", " secret-key ", "", "", http.StatusOK},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			forwarded := false
+			http.DefaultTransport = transport(func(writer http.ResponseWriter, request *http.Request) {
+				forwarded = true
+				if _, exists := request.Header["X-Admin-Key"]; exists {
+					t.Error("X-Admin-Key was forwarded upstream")
+				}
+				writer.WriteHeader(http.StatusOK)
+			})
+			handler := router(config.Config{Core: "http://core-java:8081", RPS: 120, AdminKey: test.adminKey})
+			request := httptest.NewRequest(http.MethodPost, "/api/v1/admin/tokens/issue", nil)
+			if test.provided != "" {
+				request.Header.Set("X-Admin-Key", test.provided)
+			}
+			response := httptest.NewRecorder()
+			handler.ServeHTTP(response, request)
+			if response.Code != test.status || forwarded != (test.status == http.StatusOK) {
+				t.Fatalf("status = %d, forwarded = %t, body = %s", response.Code, forwarded, response.Body)
+			}
+			if test.code != "" {
+				var result struct{ Code, Message string }
+				if err := json.Unmarshal(response.Body.Bytes(), &result); err != nil {
+					t.Fatal(err)
+				}
+				if result.Code != test.code || result.Message != test.message {
+					t.Fatalf("unexpected error response: %+v", result)
+				}
+			}
+		})
+	}
+}
+
 func TestCounter(t *testing.T) {
 	cache := &store.Store{Addr: "127.0.0.1:0"}
 	var group sync.WaitGroup

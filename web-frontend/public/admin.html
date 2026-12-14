@@ -106,6 +106,9 @@
 
       function render() {
         applyTheme();
+        const login = document.getElementById("adminLogin");
+        login.hidden = !api.online;
+        login.textContent = api.summary ? "🔐 已认证 (切换密钥)" : "🔑 管理员密钥登录";
         document.querySelectorAll(".nav-item").forEach(el => {
           el.classList.toggle("active", el.dataset.tab === activeTab);
         });
@@ -247,12 +250,28 @@
             </div>
           `;
         }
+        if (api.online && !api.summary) {
+          stage.insertAdjacentHTML("afterbegin", `
+            <div class="spec-box" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+              <input id="inlineAdminKey" type="password" class="input-field" aria-label="管理员密钥 X-Admin-Key"
+                placeholder="输入管理员密钥 X-Admin-Key（默认部署：upself_admin_2026）"
+                onkeydown="if(event.key==='Enter')ADMIN.submitInlineKey()" />
+              <button type="button" class="btn btn-cyan" onclick="ADMIN.submitInlineKey()">🔓 验证并加载台账</button>
+            </div>
+          `);
+        }
       }
 
       window.ADMIN = {
         async login() {
           const summary = await api.loadAdmin(true);
-          toast(summary ? "管理员已登录" : "管理员密钥无效或服务暂不可用");
+          toast(summary ? "管理员已登录" : api.lastError || "管理员密钥无效或服务暂不可用");
+          render();
+        },
+        async submitInlineKey() {
+          api.setAdminKey(document.getElementById("inlineAdminKey").value);
+          const summary = await api.loadAdmin(false);
+          toast(summary ? "管理员已登录" : api.lastError || "管理员密钥无效");
           render();
         },
         switchTab(t) { activeTab = t; render(); },
@@ -273,8 +292,10 @@
           const price = Number(document.getElementById("priceInp").value) || 0;
           const note = document.getElementById("noteInp").value.trim() || "私域付费订阅用户";
           if (await api.ready) {
+            const inlineKey = document.getElementById("inlineAdminKey")?.value.trim();
+            if (inlineKey) api.setAdminKey(inlineKey);
             const issued = await api.issue(p, tier, price, note);
-            toast(issued ? `已签发 ${issued.code}` : "签发失败，请检查管理员登录及参数");
+            toast(issued ? `已签发 ${issued.code}` : api.lastError || "签发失败，请先完成管理员密钥验证");
             return render();
           }
           const rand = Math.random().toString(36).substring(2, 8).toUpperCase();
@@ -305,7 +326,7 @@
         async revoke(code) {
           if (await api.ready) {
             const revoked = await api.revoke(code);
-            toast(revoked ? `已吊销 ${code}` : "吊销失败，请检查管理员登录");
+            toast(revoked ? `已吊销 ${code}` : api.lastError || "吊销失败，请检查管理员登录");
             return render();
           }
           const list = loadTokens();
@@ -319,7 +340,7 @@
 
       window.addEventListener("storage", () => render());
       window.addEventListener("DOMContentLoaded", async () => {
-        document.getElementById("adminLogin").hidden = !(await api.ready);
+        await api.ready;
         render();
       });
       window.addEventListener("focus", async () => {
