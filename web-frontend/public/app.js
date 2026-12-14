@@ -60,6 +60,10 @@
   }
 
   async function connect() {
+    if (location.protocol !== "file:") {
+      refreshAutoWeather();
+      setInterval(refreshAutoWeather, 30 * 60 * 1000);
+    }
     if (!(await api.ready)) return;
     DATA.adminTokens = api.summary?.tokens || [];
     const garments = await api.request("core/wardrobe");
@@ -101,7 +105,9 @@
   const state = {
     theme: "dark", // dark | light
     activeChannel: "recommend",
-    weatherId: "shanghai_winter",
+    weatherId: "auto_live",
+    liveWeather: null,
+    autoCityWeather: null,
     searchQuery: "",
     feedIndex: 0,
     slideDir: "down",
@@ -206,8 +212,111 @@
     return DATA.creators.find(c => c.id === id) || DATA.creators[0];
   }
 
+  const WEATHER_CACHE_KEY = "upself_weather_cache_v1";
+  let weatherRequest = 0;
+  let weatherLoading = false;
+  let weatherFetchFailed = false;
+
+  function restoreWeatherCache() {
+    try {
+      const cached = JSON.parse(localStorage.getItem(WEATHER_CACHE_KEY));
+      if (!cached || typeof cached.weatherId !== "string") return;
+      const { weatherId } = cached;
+      if (weatherId !== "auto_live" && !weatherId.startsWith("city:") && !Object.hasOwn(DATA.weatherPresets, weatherId)) return;
+      state.weatherId = weatherId;
+      const autoWeather = cached.autoCityWeather || (weatherId === "auto_live" ? cached.liveWeather : null);
+      state.autoCityWeather = autoWeather ? api.clean(autoWeather) : null;
+      state.liveWeather = weatherId === "auto_live" ? state.autoCityWeather :
+        cached.liveWeather?.id === weatherId ? api.clean(cached.liveWeather) : null;
+    } catch {}
+  }
+
+  function saveWeatherCache() {
+    const { weatherId, liveWeather, autoCityWeather } = state;
+    try {
+      localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify({ weatherId, liveWeather, autoCityWeather }));
+    } catch {}
+  }
+
   function getWeather() {
+    if ((state.weatherId === "auto_live" || state.weatherId.startsWith("city:")) && state.liveWeather) return state.liveWeather;
     return DATA.weatherPresets[state.weatherId] || DATA.weatherPresets.shanghai_winter;
+  }
+
+  async function fetchLiveWeather(params) {
+    const weather = await api.request("weather?" + params, undefined, "GET", { timeoutMs: 15000 });
+    return weather?.city && Number.isInteger(weather.temp) ? weather : null;
+  }
+
+  function getBrowserCoordinates() {
+    return new Promise(resolve => {
+      if (!navigator.geolocation) return resolve(null);
+      const timeout = setTimeout(() => resolve(null), 2500);
+      const finish = coords => {
+        clearTimeout(timeout);
+        resolve(coords);
+      };
+      try {
+        navigator.geolocation.getCurrentPosition(
+          position => finish(position.coords), () => finish(null), { timeout: 2500, maximumAge: 60000 }
+        );
+      } catch {
+        finish(null);
+      }
+    });
+  }
+
+  async function refreshAutoWeather(manual = false) {
+    if (manual) {
+      state.weatherId = "auto_live";
+      state.liveWeather = state.autoCityWeather;
+      state.feedIndex = 0;
+      state.customGarmentOverride = null;
+      saveWeatherCache();
+    } else if (weatherLoading) {
+      return;
+    }
+    const { weatherId } = state;
+    const auto = weatherId === "auto_live";
+    if (!auto && !weatherId.startsWith("city:")) return;
+
+    const request = ++weatherRequest;
+    weatherLoading = true;
+    weatherFetchFailed = false;
+    renderTopbar();
+
+    let live = null;
+    if (manual && location.protocol !== "file:") {
+      const coords = await getBrowserCoordinates();
+      if (request !== weatherRequest) return;
+      if (coords) live = await fetchLiveWeather(`lat=${coords.latitude}&lon=${coords.longitude}&refresh=1`);
+    }
+    if (request !== weatherRequest) return;
+    if (!live) {
+      const city = auto ? "auto" : encodeURIComponent(weatherId.slice(5));
+      live = await fetchLiveWeather(`city=${city}${manual ? "&refresh=1" : ""}`);
+    }
+    if (request !== weatherRequest) return;
+
+    weatherLoading = false;
+    weatherFetchFailed = !live;
+    if (live) {
+      if (getWeather().season !== live.season && ["outfit", "skincare"].includes(state.activeChannel)) {
+        state.feedIndex = 0;
+        state.customGarmentOverride = null;
+      }
+      if (auto) state.autoCityWeather = live;
+      else state.weatherId = "city:" + live.city;
+      state.liveWeather = live;
+      saveWeatherCache();
+    }
+    renderAll();
+    if (manual) {
+      if (live?.source === "seasonal") showToast(`📍 ${live.city}暂用季节估算气象`);
+      else if (live) showToast(`📍 已更新实时气象：【${live.city} · ${live.season} ${live.temp}°C ${live.condition}】`);
+      else showToast("暂时无法刷新天气");
+    }
+    return live;
   }
 
   // 应用深黑 / 白天主题与会员自定义背景图
@@ -300,6 +409,33 @@
   }
 
   function renderTopbar() {
+    const select = document.getElementById("weatherSelect");
+    const a = state.autoCityWeather;
+    const autoOption = document.getElementById("autoWeatherOption");
+    autoOption.textContent = a ? `${a.city} · ${a.season} ${a.temp}°C (${a.condition}·${a.source === "seasonal" ? "季节估算" : "自动"})` :
+      location.protocol === "file:" ? "离线模式 · 默认冬季 6°C" :
+      state.weatherId === "auto_live" && weatherFetchFailed ? "自动定位 · 天气暂不可用" : "自动定位中 · 实时天气...";
+    for (const option of Array.from(select.options)) {
+      if (!option.value.startsWith("city:") || option.value === state.weatherId) continue;
+      if (option.dataset.customCity) option.remove();
+      else option.textContent = `${option.value.slice(5)} · 实时天气`;
+    }
+    if (state.weatherId.startsWith("city:")) {
+      const city = state.weatherId.slice(5);
+      let option = Array.from(select.options).find(item => item.value === state.weatherId);
+      if (!option) {
+        option = document.createElement("option");
+        option.value = state.weatherId;
+        option.dataset.customCity = "true";
+        select.insertBefore(option, select.querySelector('option[value="custom_city"]'));
+      }
+      const w = state.liveWeather;
+      option.textContent = w?.city === city ?
+        `${city} · ${w.season} ${w.temp}°C (${w.condition}${w.source === "seasonal" ? "·季节估算" : ""})` :
+        `${city} · ${weatherFetchFailed ? "天气暂不可用" : "获取天气中..."}`;
+    }
+    select.value = state.weatherId;
+
     const meta = calcMetabolism();
     const b = state.body;
     document.getElementById("bodySummaryText").textContent =
@@ -1527,6 +1663,7 @@
   window.UPSELF = {
     init() {
       syncLoadTokens();
+      restoreWeatherCache();
       window.addEventListener("storage", e => {
         if (!api.online && e.key === TOKEN_STORAGE_KEY) {
           syncLoadTokens();
@@ -2089,12 +2226,40 @@
       renderAll();
     },
 
-    changeWeather(weatherId) {
+    refreshAutoWeather,
+
+    async changeWeather(weatherId) {
+      const prevId = state.weatherId;
+      const select = document.getElementById("weatherSelect");
+      if (weatherId === "custom_city") {
+        const input = (prompt("请输入城市名称获取当地实时天气（如：武汉、长沙、西安）：") || "").trim();
+        if (!input || new TextEncoder().encode(input).length > 80 || input.toLowerCase() === "auto") {
+          select.value = prevId;
+          if (input) showToast("请输入不超过 80 字节的有效城市名称");
+          return;
+        }
+        weatherId = "city:" + input;
+      }
+
+      ++weatherRequest;
+      weatherLoading = false;
+      weatherFetchFailed = false;
       state.weatherId = weatherId;
       state.feedIndex = 0;
+      state.customGarmentOverride = null;
+      if (weatherId === "auto_live") state.liveWeather = state.autoCityWeather;
+      else if (weatherId !== prevId) state.liveWeather = null;
+      saveWeatherCache();
+      if (weatherId === "auto_live" || weatherId.startsWith("city:")) {
+        const live = await refreshAutoWeather();
+        if (live === undefined) return;
+        if (!live) return showToast("暂时无法获取所选城市的天气");
+      } else {
+        renderAll();
+      }
       const w = getWeather();
-      showToast(`🌤️ 已切换至【${w.city} · ${w.season} ${w.temp}°C】，全站穿搭/衣橱/早晚护肤/健身热身已自动重算！`);
-      renderAll();
+      const condition = w.source === "seasonal" ? `${w.condition}·季节估算` : w.condition;
+      showToast(`🌤️ 已切换至【${w.city} · ${w.season} ${w.temp}°C ${condition}】，全站穿搭/衣橱/护肤/健身已自动重算！`);
     },
 
     onSearch(val) {

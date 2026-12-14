@@ -21,7 +21,7 @@
     if (token) headers["X-Upself-Token"] = token;
     if (adminKey && isAdmin) headers["X-Admin-Key"] = adminKey;
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), path.endsWith("generate") ? 30000 : 5000);
+    const timeout = setTimeout(() => controller.abort(), opts.timeoutMs ?? (path.endsWith("generate") ? 30000 : 5000));
     try {
       const response = await fetch("/api/v1/" + path, { method, headers, body: JSON.stringify(body), signal: controller.signal, cache: "no-store" });
       if (!response.ok) {

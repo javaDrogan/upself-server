@@ -43,14 +43,26 @@
       <!-- 顶部吸顶时空天气、换肤、背景图与会员令牌胶囊栏 -->
       <header class="topbar">
         <div class="topbar-left">
-          <div class="capsule" title="切换城市区域体验季节与实时天气自动重算全局推荐">
+          <div class="capsule" title="自动定位当地实时天气，也可手动切换城市或模拟四季场景">
             <span>📍 气象:</span>
-            <select class="weather-select" onchange="UPSELF.changeWeather(this.value)">
-              <option value="shanghai_winter">上海 · 冬季 6°C</option>
-              <option value="beijing_autumn">北京 · 秋季 15°C</option>
-              <option value="shenzhen_summer">深圳 · 夏季 30°C</option>
-              <option value="chengdu_spring">成都 · 春季 19°C</option>
+            <select id="weatherSelect" class="weather-select" aria-label="当前城市与天气" onchange="UPSELF.changeWeather(this.value)">
+              <option id="autoWeatherOption" value="auto_live" selected>自动定位中 · 实时天气...</option>
+              <option value="city:武汉">武汉 · 实时天气</option>
+              <option value="city:上海">上海 · 实时天气</option>
+              <option value="city:北京">北京 · 实时天气</option>
+              <option value="city:深圳">深圳 · 实时天气</option>
+              <option value="city:广州">广州 · 实时天气</option>
+              <option value="city:成都">成都 · 实时天气</option>
+              <option value="city:杭州">杭州 · 实时天气</option>
+              <option value="custom_city">🔍 输入其他城市 (实时)...</option>
+              <optgroup label="四季场景模拟体验">
+                <option value="chengdu_spring">模拟 · 春季 19°C (成都)</option>
+                <option value="shenzhen_summer">模拟 · 夏季 30°C (深圳)</option>
+                <option value="beijing_autumn">模拟 · 秋季 15°C (北京)</option>
+                <option value="shanghai_winter">模拟 · 冬季 6°C (上海)</option>
+              </optgroup>
             </select>
+            <button id="weatherRefreshBtn" type="button" title="重新定位并刷新实时天气" aria-label="重新定位并刷新实时天气" style="background:none;border:0;color:inherit;cursor:pointer;padding:0 4px;" onclick="UPSELF.refreshAutoWeather(true)">↻</button>
           </div>
 
           <div class="search-box">
